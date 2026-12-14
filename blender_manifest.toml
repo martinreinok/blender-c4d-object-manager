@@ -1,0 +1,26 @@
+schema_version = "1.0.0"
+
+id = "c4d_object_manager"
+version = "1.0.0"
+name = "C4D Object Manager"
+tagline = "A Cinema 4D style Object Manager with drag and drop parenting"
+maintainer = "Martin Reinok"
+website = "https://gitlab.martinreinok.com/blender/c4d-object-manager"
+type = "add-on"
+
+tags = ["Object", "User Interface"]
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+
+[build]
+paths_exclude_pattern = [
+  "__pycache__/",
+  "/.git/",
+  "/.gitignore",
+  "/tests/",
+  "/docs/",
+  "*.zip",
+  "/dist/",
+]
