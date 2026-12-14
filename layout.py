@@ -129,7 +129,8 @@ class Deco:
     """Display data for one visible row."""
 
     __slots__ = ("selected", "active", "in_layer", "vis_editor", "vis_render",
-                 "has_mods", "mods_on", "tags", "type", "is_generator", "instance")
+                 "has_mods", "mods_on", "tags", "type", "is_generator", "instance",
+                 "scene_camera")
 
 
 class Layout:
@@ -198,6 +199,7 @@ def compute(context, area, region, decorate=True):
 def decorate_rows(lay, context):
     vl = lay.view_layer
     active = vl.objects.active
+    scene_camera = lay.scene.camera
     tree = lay.tree
     for i in range(lay.i0, lay.i1):
         row = lay.rows[i]
@@ -222,6 +224,7 @@ def decorate_rows(lay, context):
         d.type = ob.type
         d.is_generator = d.has_mods
         d.instance = ob.type == 'EMPTY' and ob.instance_type == 'COLLECTION' and ob.instance_collection is not None
+        d.scene_camera = ob == scene_camera
         row.deco = d
 
 

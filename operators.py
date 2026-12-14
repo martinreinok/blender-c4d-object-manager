@@ -98,6 +98,44 @@ def duplicate_subtrees(context, tree, tops):
     return [by_src[index[t]] for t in tops if index[t] in by_src]
 
 
+def view3d_spaces(window=None):
+    """(area, space) of every 3D View, in ``window`` or in all windows."""
+    wm = bpy.context.window_manager
+    windows = [window] if window is not None else list(wm.windows)
+    out = []
+    for win in windows:
+        if win is None or win.screen is None:
+            continue
+        for area in win.screen.areas:
+            if area.type == 'VIEW_3D':
+                space = area.spaces.active
+                if space.region_3d is not None:
+                    out.append((area, space))
+    return out
+
+
+def set_active_camera(context, cam):
+    """C4D's camera button. Return True if the scene camera changed.
+
+    Blender already does what C4D's side-by-side setup does: every 3D View that looks
+    through the scene camera (Numpad 0) switches to the new camera, while views in free
+    perspective stay where they are. Only when no view looks through a camera and the
+    window has a single 3D View does that view switch to the camera, as in C4D.
+    """
+    scene = context.scene
+    changed = scene.camera != cam
+    if changed:
+        scene.camera = cam
+    all_views = view3d_spaces()
+    if not any(space.region_3d.view_perspective == 'CAMERA' for _a, space in all_views):
+        here = view3d_spaces(context.window)
+        if len(here) == 1:
+            here[0][1].region_3d.view_perspective = 'CAMERA'
+    for area, _space in all_views:
+        area.tag_redraw()
+    return changed
+
+
 def finish_tree(context):
     """Push inherited visibility to Blender after a hierarchy change."""
     tree = model.Tree(context.scene)
@@ -179,6 +217,11 @@ class C4DOM_OT_click(Operator):
             return self.begin_modal(context)
 
         if hit.kind == 'CHECK':
+            if ob.type == 'CAMERA':
+                if set_active_camera(context, ob):
+                    push_undo("Set Active Camera")
+                model.redraw_om()
+                return {'FINISHED'}
             mods = list(ob.modifiers)
             if not mods:
                 return {'CANCELLED'}

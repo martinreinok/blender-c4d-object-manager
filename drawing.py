@@ -408,6 +408,11 @@ def draw_om(context, area, region):
             else:
                 P.line((cx0 - k * 0.8, cy0 - k * 0.8), (cx0 + k * 0.8, cy0 + k * 0.8), C.check_off, 2.0 * ui)
                 P.line((cx0 - k * 0.8, cy0 + k * 0.8), (cx0 + k * 0.8, cy0 - k * 0.8), C.check_off, 2.0 * ui)
+        elif d.type == 'CAMERA':
+            # Camera activation button (cameras can't have modifiers, so the column is free).
+            hovered = (hover is not None and hover.kind == 'CHECK' and hover.index == i
+                       and overlay is None)
+            draw_camera_button(P, lay.check_x, y0, lay.check_w, rh, d.scene_camera, hovered, C, ui)
 
         # Tags.
         if lay.show_tags and d.tags:
@@ -454,7 +459,34 @@ def draw_om(context, area, region):
         tags = lay.rows[hover.index].deco.tags if 0 <= hover.index < len(lay.rows) else []
         if 0 <= hover.sub < len(tags):
             draw_tooltip(lay, st.hover_xy, tags[hover.sub].name, C, fsize, cap_h)
+    elif hover is not None and hover.kind == 'CHECK' and st.hover_xy is not None:
+        d = lay.rows[hover.index].deco if 0 <= hover.index < len(lay.rows) else None
+        if d is not None and d.type == 'CAMERA':
+            tip = "Active camera" if d.scene_camera else "Make this the active camera"
+            draw_tooltip(lay, st.hover_xy, tip, C, fsize, cap_h)
     gpu.state.blend_set('NONE')
+
+
+def draw_camera_button(P, x, y0, w, rh, active, hovered, C, ui):
+    """C4D's camera activation icon: a viewfinder, bright when it is the scene camera."""
+    cx, cy = x + w * 0.5, y0 + rh * 0.5
+    k = min(w, rh) * 0.30
+    if hovered:
+        P.round_rect(x + 1, y0 + 1, x + w - 1, y0 + rh - 1, 3 * ui, (1, 1, 1, 0.12))
+    if active:
+        col = (1.0, 1.0, 1.0, 0.95) if C.dark_theme else (0.0, 0.0, 0.0, 0.9)
+    else:
+        col = (C.text[0], C.text[1], C.text[2], 0.35)
+    lw = 1.5 * ui
+    b = k * 0.55
+    for sx, sy in ((-1, 1), (1, 1), (1, -1), (-1, -1)):
+        corner = (cx + sx * k, cy + sy * k)
+        P.line(corner, (corner[0] - sx * b, corner[1]), col, lw)
+        P.line(corner, (corner[0], corner[1] - sy * b), col, lw)
+    if active:
+        P.circle(cx, cy, k * 0.38, col, seg=12)
+    else:
+        P.circle_outline(cx, cy, k * 0.38, col, 1.0 * ui, seg=12)
 
 
 def draw_tag(P, texts, tag, x, y0, lay, C, tag_fsize, ui, hovered=False):

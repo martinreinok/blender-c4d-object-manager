@@ -9,7 +9,7 @@ It shows objects only, as one parent/child hierarchy, with no collections in the
 
 1. In Blender, open **Edit > Preferences > Get Extensions**.
 2. Open the **⌄** menu at the top right and choose **Install from Disk…**.
-3. Pick `c4d_object_manager-1.0.0.zip`.
+3. Pick `c4d_object_manager-1.1.0.zip`.
 
 Once it is enabled, the Outliner in your current workspace turns into the Object Manager.
 Every other workspace's Outliner changes the first time you open that workspace.
@@ -46,6 +46,12 @@ Every other workspace's Outliner changes the first time you open that workspace.
   * Drag up or down across dots to set several objects at once.
   * If you hide something with H or the Outliner, the dot shows it.
 * **✓ / ✗** appears on objects with modifiers, the Blender counterpart of C4D generators. It turns all of the object's modifiers on or off.
+* **Camera button** appears in the same column on cameras. It works like C4D's camera activation icon:
+  * Click it to make that camera the active camera. The button lights up and renders use that camera.
+  * Every 3D view that looks through the camera (Numpad 0) switches to it.
+  * Views in free perspective stay where they are.
+  * With a single 3D view, clicking the button also puts that view into camera view.
+  * For C4D's side-by-side setup, split the 3D view (**View > Area > Vertical Split**) and press Numpad 0 in one half. From then on, the button switches that half between cameras, and you roam freely in the other half.
 * **Tags** show modifiers (green = generate, purple = deform, orange = physics), constraints and materials (in the material's color).
   * Click a tag to open it in the Properties editor.
   * Ctrl+click a modifier or constraint tag to turn it on or off.

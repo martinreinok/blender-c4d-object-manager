@@ -487,6 +487,61 @@ def steps():
     check("column splitter can be dragged", layout().split_x < before - 40, (before, layout().split_x))
     shot("10_wider_tags")
 
+    # ------------------------------------------------------------------ camera button (C4D)
+    def views():
+        vs = [a for a in win.screen.areas if a.type == 'VIEW_3D']
+        return sorted(vs, key=lambda a: a.x)
+
+    def persp(area):
+        return area.spaces.active.region_3d.view_perspective
+
+    scn = bpy.context.scene
+    scn.camera = O["Camera"]
+    views()[0].spaces.active.region_3d.view_perspective = 'PERSP'
+    yield 0.3
+    click(row_xy("Camera.001", part="check"))
+    yield 0.4
+    check("camera button sets the scene camera", scn.camera == O["Camera.001"], scn.camera)
+    check("single free view switches to camera view", persp(views()[0]) == 'CAMERA', persp(views()[0]))
+    check("camera button does not change the selection",
+          [o.name for o in bpy.context.selected_objects] == ["Camera.001"],
+          [o.name for o in bpy.context.selected_objects])
+    # C4D side by side: left looks through the camera, right roams freely.
+    v = views()[0]
+    with bpy.context.temp_override(window=win, area=v, region=[r for r in v.regions if r.type == 'WINDOW'][0]):
+        bpy.ops.screen.area_split(direction='VERTICAL', factor=0.4)
+    yield 0.4
+    left, right = views()
+    check("3D view split in two", left != right and left.x < right.x, [(a.x, a.width) for a in views()])
+    right.spaces.active.region_3d.view_perspective = 'PERSP'
+    yield 0.3
+    click(row_xy("Camera", part="check"))
+    yield 0.4
+    check("button switches the camera view to Camera", scn.camera == O["Camera"]
+          and persp(left) == 'CAMERA', (scn.camera, persp(left)))
+    check("free view stays free", persp(right) == 'PERSP', persp(right))
+    ev('MOUSEMOVE', 'NOTHING', row_xy("Camera.001", part="check"))
+    yield 0.4
+    st = L.area_state(om_area())
+    check("hover over camera button registers", st.hover is not None and st.hover.kind == 'CHECK',
+          st.hover.kind if st.hover else None)
+    shot("10b_camera_views")
+    click(row_xy("Camera.001", part="check"))
+    yield 0.4
+    check("clicking again switches the camera view back", scn.camera == O["Camera.001"]
+          and persp(left) == 'CAMERA' and persp(right) == 'PERSP', (scn.camera, persp(left), persp(right)))
+    left.spaces.active.region_3d.view_perspective = 'PERSP'
+    yield 0.3
+    click(row_xy("Camera", part="check"))
+    yield 0.4
+    check("with several free views none is taken over", scn.camera == O["Camera"]
+          and persp(left) == 'PERSP' and persp(right) == 'PERSP', (scn.camera, persp(left), persp(right)))
+    with bpy.context.temp_override(window=win):
+        bpy.ops.ed.undo()
+    yield 0.8
+    check("Ctrl+Z restores the previous camera", bpy.context.scene.camera == O["Camera.001"],
+          bpy.context.scene.camera)
+
     # ------------------------------------------------------------------ performance with many objects
     import time
     scn = bpy.context.scene

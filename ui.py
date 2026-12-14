@@ -5,7 +5,7 @@ import bpy
 from bpy.props import PointerProperty, StringProperty
 from bpy.types import Menu, Panel, PropertyGroup
 
-from . import model
+from . import header_host, model
 from .operators import RENAME
 
 
@@ -118,9 +118,6 @@ class C4DOM_PT_rename(Panel):
 # Text Editor header: draw the Object Manager header in OM areas
 # --------------------------------------------------------------------------------------
 
-_original_text_header_draw = None
-
-
 def draw_om_header(layout, context):
     layout.template_header()
     row = layout.row(align=True)
@@ -136,10 +133,7 @@ def draw_om_header(layout, context):
 
 
 def text_header_draw(self, context):
-    if model.is_om_space(context.space_data):
-        draw_om_header(self.layout, context)
-    elif _original_text_header_draw is not None:
-        _original_text_header_draw(self, context)
+    draw_om_header(self.layout, context)
 
 
 def outliner_header_button(self, context):
@@ -156,22 +150,16 @@ classes = (
 
 
 def register():
-    global _original_text_header_draw
     for cls in classes:
         bpy.utils.register_class(cls)
     bpy.types.WindowManager.c4dom = PointerProperty(type=C4DOM_Settings)
-    header = bpy.types.TEXT_HT_header
-    _original_text_header_draw = header.draw
-    header.draw = text_header_draw
+    header_host.add(model.OM_TEXT_NAME, text_header_draw)
     bpy.types.OUTLINER_HT_header.append(outliner_header_button)
 
 
 def unregister():
-    global _original_text_header_draw
     bpy.types.OUTLINER_HT_header.remove(outliner_header_button)
-    if _original_text_header_draw is not None:
-        bpy.types.TEXT_HT_header.draw = _original_text_header_draw
-        _original_text_header_draw = None
+    header_host.remove(model.OM_TEXT_NAME)
     del bpy.types.WindowManager.c4dom
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)
