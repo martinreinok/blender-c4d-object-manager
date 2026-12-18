@@ -5,7 +5,7 @@ version = "1.1.0"
 name = "C4D Object Manager"
 tagline = "A Cinema 4D style Object Manager with drag and drop parenting"
 maintainer = "Martin Reinok"
-website = "https://gitlab.martinreinok.com/blender/c4d-object-manager"
+website = "https://github.com/martinreinok/blender-c4d-object-manager"
 type = "add-on"
 
 tags = ["Object", "User Interface"]
